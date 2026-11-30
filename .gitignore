@@ -1,0 +1,19 @@
+# Java build output
+/bin/
+/out/
+/build/
+/target/
+*.class
+
+# IDE metadata
+.idea/
+.vscode/
+*.iml
+
+# Runtime data and logs
+.batalhanaval_recordes.txt
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
