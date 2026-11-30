@@ -34,7 +34,7 @@ O jogo oferece duas formas de comandar sua operação:
 ## 📁 Estrutura do projeto
 
 ```text
-BatalhaNaval_ComandoAtlantico_V9_6_3/
+batalha-naval/
 ├── BatalhaNaval.jar
 ├── COMPILAR.bat
 ├── INICIAR.bat

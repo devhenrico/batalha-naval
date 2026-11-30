@@ -128,7 +128,7 @@ public final class Sons {
     }
 
     private static byte[] somAmbiente() {
-        int duracao=5200;
+        int duracao=60_000;
         double[] x=vazio(duracao);
         double phaseA=0,phaseB=0,phaseC=0;
         for(int i=0;i<x.length;i++) {
