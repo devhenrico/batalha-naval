@@ -11,7 +11,12 @@ final class BarraStatus extends JPanel {
         ALERTA(new Color(0xE8C468)), VITORIA(new Color(0x3FB27F)), DERROTA(new Color(0xE5534B));
         final Color cor; Tipo(Color cor) { this.cor = cor; }
     }
-    private final JLabel texto = new JLabel(" ");
+    private final JLabel texto = new JLabel(" ") {
+        private static final long serialVersionUID = 1L;
+        @Override public JToolTip createToolTip() {
+            return new DicaEstilizada(this);
+        }
+    };
     private Color faixa = corLegivel(Tipo.INFO);
 
     private static Color corLegivel(Tipo tipo) {

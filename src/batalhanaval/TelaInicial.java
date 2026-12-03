@@ -90,7 +90,9 @@ public class TelaInicial extends JFrame {
                     :mapa+"   •   "+nivel.getTiros()+" disparos disponíveis";
             BotaoNivel b=new BotaoNivel(nivel.getNome(),sub,nivel.ordinal()+1);
             b.addActionListener(e->{
-                JFrame jogo=robo?new TelaDuelo(nivel):new TelaJogo(nivel);
+                String nome = pedirNome();
+                if (nome == null) return;
+                JFrame jogo=robo?new TelaDuelo(nivel, nome):new TelaJogo(nivel, nome);
                 jogo.setVisible(true);dispose();
             });
             c.add(b);c.add(Box.createVerticalStrut(4));
@@ -98,6 +100,9 @@ public class TelaInicial extends JFrame {
         c.add(Box.createVerticalGlue());
         c.add(new PainelResumoMissao(robo));
         return c;
+    }
+    private String pedirNome() {
+        return DialogoNome.mostrar(this);
     }
     private JComponent criarRodape(){
         JPanel p=new JPanel(new BorderLayout());p.setOpaque(false);

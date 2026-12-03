@@ -58,20 +58,48 @@ final class RadarTatico extends JComponent {
         int topo=Math.max(11,(h-98)/2);
         p.setColor(new Color(77,199,242,23));
         p.fill(new RoundRectangle2D.Double(x-6,topo,Math.max(0,w-x+2),98,14,14));
-        final int alturaPainel=98, passo=19;
-        Font titulo=Tema.fonte(Font.BOLD,11);
-        Font corpo=Tema.fonte(Font.PLAIN,12);
-        FontMetrics fm=p.getFontMetrics(corpo);
-        int alturaGrupo=fm.getHeight()+passo*3;
-        int primeiro=topo+(alturaPainel-alturaGrupo)/2+fm.getAscent();
-        p.setFont(titulo);p.setColor(Tema.DESTAQUE);
-        escrever(p,"SONAR ATIVO",x,primeiro,largura);
-        p.setFont(corpo);p.setColor(new Color(132,184,222));
-        escrever(p,"Varredura em curso",x,primeiro+passo,largura);
-        p.setColor(Tema.TEXTO_SUAVE);
         long hits=0;for(Eco e:ecos)if(e.acerto)hits++;
-        escrever(p,"Acertos: "+hits,x,primeiro+2*passo,largura);
-        escrever(p,"Disparos: "+ecos.size(),x,primeiro+3*passo,largura);
+        String tituloSonar="SONAR ATIVO";
+        p.setFont(Tema.fonte(Font.BOLD,11));
+        p.setColor(Tema.DESTAQUE);
+        FontMetrics tituloMetrics=p.getFontMetrics();
+        p.drawString(tituloSonar,x+(largura-tituloMetrics.stringWidth(tituloSonar))/2,topo+16);
+
+        int seloY=topo+23, seloH=17;
+        String estado="VARREDURA ATIVA";
+        p.setFont(Tema.fonte(Font.BOLD,10));
+        int larguraSelo=Math.min(largura,p.getFontMetrics().stringWidth(estado)+26);
+        int seloX=x+(largura-larguraSelo)/2;
+        p.setColor(new Color(Tema.DESTAQUE.getRed(),Tema.DESTAQUE.getGreen(),Tema.DESTAQUE.getBlue(),24));
+        p.fill(new RoundRectangle2D.Double(seloX,seloY,larguraSelo,seloH,9,9));
+        p.setColor(new Color(Tema.DESTAQUE.getRed(),Tema.DESTAQUE.getGreen(),Tema.DESTAQUE.getBlue(),90));
+        p.draw(new RoundRectangle2D.Double(seloX+.5,seloY+.5,Math.max(0,larguraSelo-1),seloH-1,9,9));
+        p.setColor(Tema.DESTAQUE);
+        p.fill(new Ellipse2D.Double(seloX+7,seloY+6,5,5));
+        p.setColor(Tema.AZUL_CLARO);
+        escrever(p,estado,seloX+17,seloY+12,Math.max(0,larguraSelo-20));
+
+        int divisorY=topo+47;
+        p.setColor(new Color(126,185,220,48));
+        p.drawLine(x,divisorY,x+largura,divisorY);
+        int coluna=largura/2;
+        p.setColor(new Color(126,185,220,34));
+        p.drawLine(x+coluna,divisorY+5,x+coluna,topo+91);
+        desenharMetrica(p,x,coluna,topo+61,topo+82,"ACERTOS",hits,Tema.VERDE);
+        desenharMetrica(p,x+coluna,largura-coluna,topo+61,topo+82,"DISPAROS",ecos.size(),Tema.VERMELHO);
         p.dispose();
+    }
+
+    private void desenharMetrica(Graphics2D p,int x,int largura,int linhaRotulo,int linhaValor,
+                                  String rotulo,long valor,Color cor) {
+        p.setFont(Tema.fonte(Font.BOLD,9));
+        p.setColor(Tema.TEXTO_SUAVE);
+        FontMetrics rotuloMetrics=p.getFontMetrics();
+        p.drawString(rotulo,x+(largura-rotuloMetrics.stringWidth(rotulo))/2,linhaRotulo);
+        p.setFont(Tema.fonte(Font.BOLD,16));
+        p.setColor(cor);
+        String texto=String.valueOf(valor);
+        FontMetrics valorMetrics=p.getFontMetrics();
+        p.drawString(texto,x+(largura-valorMetrics.stringWidth(texto))/2,linhaValor);
     }
 }

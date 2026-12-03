@@ -1,6 +1,7 @@
 package batalhanaval;
 
 import java.awt.Font;
+import javax.swing.JToolTip;
 
 final class BotaoSom extends BotaoEstilizado {
     private static final long serialVersionUID = 1L;
@@ -14,6 +15,9 @@ final class BotaoSom extends BotaoEstilizado {
             Sons.setLigado(!Sons.isLigado());
             atualizar();
         });
+    }
+    @Override public JToolTip createToolTip() {
+        return new DicaEstilizada(this);
     }
     private void atualizar() {
         boolean ligado=Sons.isLigado();

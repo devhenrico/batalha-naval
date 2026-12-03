@@ -26,6 +26,7 @@ public class TelaDuelo extends JFrame {
     private static final int LARGURA_FIXA = 200;
 
     private final Nivel nivel;
+    private final String nomeJogador;
     private final int casa;                 
     private Tabuleiro meu;                  
     private Tabuleiro dele;                 
@@ -67,12 +68,22 @@ public class TelaDuelo extends JFrame {
     private final ImageIcon[] quadrosAgua;
 
     public TelaDuelo(Nivel nivel) {
-        this(nivel, Tema.casaQueCabe(nivel.getTamanho(), ALTURA_FIXA, LARGURA_FIXA, 2, 32, 64));
+        this(nivel, "Jogador");
+    }
+
+    public TelaDuelo(Nivel nivel, String nomeJogador) {
+        this(nivel, Tema.casaQueCabe(nivel.getTamanho(), ALTURA_FIXA, LARGURA_FIXA, 2, 32, 64),
+                nomeJogador);
     }
 
     TelaDuelo(Nivel nivel, int casa) {
-        super("Batalha Naval - Contra o robô - Nível " + nivel.getNome());
+        this(nivel, casa, "Jogador");
+    }
+
+    TelaDuelo(Nivel nivel, int casa, String nomeJogador) {
+        super("Batalha Naval - " + nomeJogador + " contra o robô - Nível " + nivel.getNome());
         this.nivel = nivel;
+        this.nomeJogador = nomeJogador;
         this.casa = casa;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setIconImages(Icones.imagensDaJanela());
@@ -135,15 +146,21 @@ public class TelaDuelo extends JFrame {
         barra(btnSom, 142);
         BotaoEstilizado novo = barra(new BotaoEstilizado("Novo jogo", Tema.AZUL), 98);
         novo.addActionListener(e -> {
-            novoJogo();
-            SwingUtilities.invokeLater(() -> prepararFrota());
+            if (DialogoConfirmacao.mostrar(this, "Novo jogo",
+                    "A partida atual será encerrada. Deseja iniciar um novo duelo?")) {
+                novoJogo();
+                SwingUtilities.invokeLater(() -> prepararFrota());
+            }
         });
         BotaoEstilizado ajuda = barra(BotaoEstilizado.contorno("Ajuda"), 70);
         ajuda.addActionListener(e -> DialogoAjuda.mostrar(this));
         BotaoEstilizado menu = barra(BotaoEstilizado.contorno("Menu"), 68);
-        menu.addActionListener(e -> voltarMenu());
+        menu.addActionListener(e -> {
+            if (DialogoConfirmacao.mostrar(this, "Voltar ao menu",
+                    "A partida atual será encerrada. Deseja voltar ao menu?")) voltarMenu();
+        });
         String n = nivel.getTamanho() + "x" + nivel.getTamanho();
-        return new Cabecalho(nivel.getNome() + "  ·  " + n + "  ·  Duelo",
+        return new Cabecalho(nivel.getNome() + "  ·  " + n + "  ·  Duelo  ·  " + nomeJogador,
                 btnDica, btnSom, novo, ajuda, menu);
     }
 
@@ -163,7 +180,7 @@ public class TelaDuelo extends JFrame {
         esq.setBorder(BorderFactory.createEmptyBorder(8, 20, 0, 0));
         esq.setOpaque(false);
         esq.setLayout(new BoxLayout(esq, BoxLayout.Y_AXIS));
-        JLabel voce = legenda("VOCÊ", SwingConstants.LEFT);
+        JLabel voce = legenda(nomeFormatado(), SwingConstants.LEFT);
         voce.setAlignmentX(Component.LEFT_ALIGNMENT);
         nEu.setAlignmentX(Component.LEFT_ALIGNMENT);
         esq.add(Box.createVerticalGlue());
@@ -270,8 +287,8 @@ public class TelaDuelo extends JFrame {
     private void novoJogo() {
         geracao++;
         if (efeitos != null) efeitos.cancelar();
-        meu = new Tabuleiro(nivel);
-        dele = new Tabuleiro(nivel);
+        meu = new Tabuleiro(nivel, true);
+        dele = new Tabuleiro(nivel, true);
         ptsEu = new Pontuacao();
         ptsRobo = new Pontuacao();
         robo = new Robo(nivel.getTamanho());
@@ -298,7 +315,7 @@ public class TelaDuelo extends JFrame {
                 campoMeu[pos.get(i)[0]][pos.get(i)[1]].setIcon(ArteFrota.icone(casa, e, i, 0));
             }
         }
-        mensagem("Prepare sua frota antes de começar a batalha.", BarraStatus.Tipo.INFO);
+        mensagem("Prepare sua frota, " + nomeJogador + ", antes de começar a batalha.", BarraStatus.Tipo.INFO);
         destacarVez(true);
         atualizarPlacar();
         atualizarTempo();
@@ -309,7 +326,9 @@ public class TelaDuelo extends JFrame {
         if (!isShowing()) return;
         Tabuleiro escolhido = DialogoPosicionamento.mostrar(this, nivel, casa);
         if (escolhido == null) {
-            voltarMenu();
+            if (DialogoConfirmacao.mostrar(this, "Voltar ao menu",
+                    "A preparação do duelo será cancelada. Deseja voltar ao menu?")) voltarMenu();
+            else SwingUtilities.invokeLater(() -> prepararFrota());
             return;
         }
         meu = escolhido;
@@ -631,9 +650,9 @@ public class TelaDuelo extends JFrame {
                 destaque = "Novo recorde contra o robô neste nível!";
             }
             Sons.vitoria();
-            titulo = "Vitória!";
+            titulo = "Vitória, " + nomeJogador + "!";
             mensagens = new String[]{
-                "Você afundou toda a frota do robô com " + tirosEu + " tiros.",
+                nomeJogador + " afundou toda a frota do robô com " + tirosEu + " tiros.",
                 "Bônus: +" + bonus + " pts (" + Pontuacao.BONUS_VITORIA_DUELO + " pela vitória e "
                         + (intactas * Pontuacao.BONUS_PARTE_INTACTA) + " pela sua frota que sobreviveu)"
             };
@@ -646,9 +665,9 @@ public class TelaDuelo extends JFrame {
                 }
             }
             Sons.derrota();
-            titulo = "Derrota";
+            titulo = "Derrota, " + nomeJogador + "!";
             mensagens = new String[]{
-                "O robô afundou toda a sua frota primeiro.",
+                "O robô afundou toda a frota de " + nomeJogador + ".",
                 "Bônus do robô: +" + bonus + " pts (" + Pontuacao.BONUS_VITORIA_DUELO + " pela vitória e "
                         + (intactas * Pontuacao.BONUS_PARTE_INTACTA) + " pela frota dele que sobreviveu)"
             };
@@ -661,11 +680,11 @@ public class TelaDuelo extends JFrame {
         pilulaVez.set(venceuJogador ? "VOCÊ VENCEU" : "O ROBÔ VENCEU",
                 venceuJogador ? Tema.VERDE : Tema.VERMELHO, Color.WHITE);
         if (venceuJogador) mensagem("Vitória! Você afundou a frota do robô.", BarraStatus.Tipo.VITORIA);
-        else mensagem("Derrota: o robô afundou a sua frota.", BarraStatus.Tipo.DERROTA);
+        else mensagem("Derrota: o robô afundou a frota de " + nomeJogador + ".", BarraStatus.Tipo.DERROTA);
 
         int precisao = tirosEu == 0 ? 0 : (int)Math.round(100.0 * dele.getPartesAtingidas() / tirosEu);
         String[][] numeros = {
-            {String.valueOf(ptsEu.getPontos()), "VOCÊ"},
+            {String.valueOf(ptsEu.getPontos()), nomeFormatado()},
             {String.valueOf(ptsRobo.getPontos()), "ROBÔ"},
             {precisao + "%", "PRECISÃO"},
             {formatarTempo(tempoMs), "TEMPO"}
@@ -674,5 +693,10 @@ public class TelaDuelo extends JFrame {
         if (op == DialogoResultado.JOGAR_NOVAMENTE) novoJogo();
         else if (op == DialogoResultado.TROCAR_NIVEL) voltarMenu();
         else if (op == DialogoResultado.SAIR) System.exit(0);
+    }
+
+    private String nomeFormatado() {
+        String nome = nomeJogador.toUpperCase(java.util.Locale.ROOT);
+        return "<html>" + nome.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</html>";
     }
 }

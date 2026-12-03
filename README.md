@@ -31,6 +31,22 @@ O jogo oferece duas formas de comandar sua operação:
 - **Campanha solo:** encontre uma frota inimiga posicionada aleatoriamente antes que seus disparos terminem.
 - **Duelo tático:** posicione sua frota e enfrente o computador em turnos alternados.
 
+## 🖼️ Capturas de tela
+
+As imagens abaixo apresentam a tela inicial, uma partida da campanha solo e um duelo contra o robô, com exemplos dos modos de jogo e dos elementos da interface.
+
+### Tela inicial
+
+![Tela inicial do Batalha Naval](prints/tela-menu.png)
+
+### Partida em andamento
+
+![Tela de jogo do Batalha Naval](prints/tela-jogo.png)
+
+### Duelo contra o robô
+
+![Duelo contra o robô no Batalha Naval](prints/tela-jogo-robo.png)
+
 ## 📁 Estrutura do projeto
 
 ```text
@@ -42,6 +58,7 @@ batalha-naval/
 ├── bin/                 # Arquivos gerados pela compilação
 ├── resources/
 │   └── fonts/
+├── prints/              # Capturas de tela do jogo
 ├── src/
 │   └── batalhanaval/
 └── README.md
@@ -58,6 +75,7 @@ batalha-naval/
 | `bin/` | Saída temporária da compilação, com arquivos `.class` e recursos copiados. Pode ser apagada; será recriada ao compilar. |
 | `src/` | Código-fonte Java do jogo. |
 | `resources/` | Recursos usados pelo projeto, incluindo as fontes da interface. |
+| `prints/` | Capturas de tela da tela inicial, campanha e duelo contra o robô. |
 
 Os arquivos `.bat` e `.sh` são atalhos convenientes, não são necessários para o funcionamento do jogo. Também é possível iniciar o JAR diretamente com `java -jar BatalhaNaval.jar`. Para apenas jogar, não é necessário executar `COMPILAR.bat`.
 
@@ -72,6 +90,8 @@ Os arquivos `.bat` e `.sh` são atalhos convenientes, não são necessários par
 - **Aldrich e Rajdhani:** fontes incluídas nos recursos do projeto e incorporadas ao pacote executável.
 
 ## 🧭 Modos de jogo
+
+Ao iniciar uma partida, informe o nome do jogador. Ele aparece na interface e no resultado do duelo.
 
 ### 🎯 Campanha solo
 
@@ -90,6 +110,7 @@ Os arquivos `.bat` e `.sh` são atalhos convenientes, não são necessários par
 - Se preferir, use o posicionamento automático para gerar uma configuração válida.
 - Os disparos acontecem em turnos alternados: primeiro o jogador, depois o computador.
 - O computador considera os resultados dos próprios disparos para investigar casas próximas após encontrar uma embarcação.
+- Não há limite de tiros no duelo; os turnos continuam até um dos lados afundar toda a frota adversária.
 - Vence quem afundar primeiro toda a frota adversária.
 - Os recordes do duelo são armazenados separadamente dos recordes da campanha.
 

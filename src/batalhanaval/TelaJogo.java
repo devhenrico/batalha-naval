@@ -4,7 +4,6 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
 import java.awt.GridLayout;
@@ -26,6 +25,7 @@ public class TelaJogo extends JFrame {
     private static final int LARGURA_FIXA = 430;
 
     private final Nivel nivel;
+    private final String nomeJogador;
     private final int casa;
     private Tabuleiro tabuleiro;
     private Pontuacao pontuacao;
@@ -59,12 +59,22 @@ public class TelaJogo extends JFrame {
     private final ImageIcon[] quadrosAgua;
 
     public TelaJogo(Nivel nivel) {
-        this(nivel, Tema.casaQueCabe(nivel.getTamanho(), ALTURA_FIXA, LARGURA_FIXA, 1, 32, 64));
+        this(nivel, "Jogador");
+    }
+
+    public TelaJogo(Nivel nivel, String nomeJogador) {
+        this(nivel, Tema.casaQueCabe(nivel.getTamanho(), ALTURA_FIXA, LARGURA_FIXA, 1, 32, 64),
+                nomeJogador);
     }
 
     TelaJogo(Nivel nivel, int casa) {
-        super("Batalha Naval - Nível " + nivel.getNome());
+        this(nivel, casa, "Jogador");
+    }
+
+    TelaJogo(Nivel nivel, int casa, String nomeJogador) {
+        super("Batalha Naval - " + nomeJogador + " - Nível " + nivel.getNome());
         this.nivel = nivel;
+        this.nomeJogador = nomeJogador;
         this.casa = casa;
         this.radar = new RadarTatico(nivel.getTamanho());
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -108,13 +118,19 @@ public class TelaJogo extends JFrame {
         btnSom = new BotaoSom();
         barra(btnSom, 142);
         BotaoEstilizado novo = barra(new BotaoEstilizado("Novo jogo", Tema.AZUL), 98);
-        novo.addActionListener(e -> novoJogo());
+        novo.addActionListener(e -> {
+            if (DialogoConfirmacao.mostrar(this, "Novo jogo",
+                    "A partida atual será encerrada. Deseja iniciar um novo jogo?")) novoJogo();
+        });
         BotaoEstilizado ajuda = barra(BotaoEstilizado.contorno("Ajuda"), 70);
         ajuda.addActionListener(e -> DialogoAjuda.mostrar(this));
         BotaoEstilizado menu = barra(BotaoEstilizado.contorno("Menu"), 68);
-        menu.addActionListener(e -> voltarMenu());
+        menu.addActionListener(e -> {
+            if (DialogoConfirmacao.mostrar(this, "Voltar ao menu",
+                    "A partida atual será encerrada. Deseja voltar ao menu?")) voltarMenu();
+        });
         String n = nivel.getTamanho() + "x" + nivel.getTamanho();
-        return new Cabecalho(nivel.getNome() + "  ·  " + n + "  ·  Clássico",
+        return new Cabecalho(nivel.getNome() + "  ·  " + n + "  ·  Clássico  ·  " + nomeJogador,
                 btnDica, btnSom, novo, ajuda, menu);
     }
 
@@ -180,19 +196,25 @@ public class TelaJogo extends JFrame {
     }
 
     private JComponent criarLegenda() {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 18, 0));
+        JPanel p = new JPanel();
         p.setOpaque(false);
+        p.setLayout(new BoxLayout(p, BoxLayout.X_AXIS));
         p.add(itemLegenda(Icones.agua(22), "Água"));
+        p.add(Box.createHorizontalStrut(18));
         p.add(itemLegenda(Icones.acerto(22), "Acerto"));
+        p.add(Box.createHorizontalStrut(18));
         p.add(itemLegenda(Icones.afundado(22), "Afundado"));
+        p.add(Box.createHorizontalStrut(18));
         p.add(itemLegenda(Icones.dica(22), "Dica"));
         return p;
     }
 
     private JComponent itemLegenda(ImageIcon icone, String texto) {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel p = new JPanel();
         p.setOpaque(false);
+        p.setLayout(new BoxLayout(p, BoxLayout.X_AXIS));
         p.add(new JLabel(icone));
+        p.add(Box.createHorizontalStrut(6));
         p.add(Tema.rotulo(texto, Font.PLAIN, 13, Tema.TEXTO_SUAVE));
         return p;
     }
@@ -526,7 +548,8 @@ public class TelaJogo extends JFrame {
             Sons.vitoria();
             titulo = "Vitória!";
             mensagens = new String[]{
-                "Você afundou toda a frota usando " + usados + " de " + nivel.getTiros() + " tiros.",
+                "Jogador " + nomeJogador + " afundou toda a frota usando " + usados + " de "
+                        + nivel.getTiros() + " tiros.",
                 "Bônus pelos tiros que sobraram: +" + bonus + " pts"
             };
         } else {
@@ -540,7 +563,7 @@ public class TelaJogo extends JFrame {
             Sons.derrota();
             titulo = "Fim de jogo";
             mensagens = new String[]{
-                "Os tiros acabaram e ainda restavam embarcações.",
+                "Jogador " + nomeJogador + " não afundou toda a frota antes de a munição acabar.",
                 "As embarcações que faltaram foram reveladas no tabuleiro."
             };
         }

@@ -40,7 +40,8 @@ final class DialogoAjuda extends JDialog {
                 + "Você vence se afundar toda a frota antes de os tiros acabarem.");
         secao(conteudo, "CONTRA O ROBÔ",
                 "Cada um atira uma vez por turno, no campo do outro. Vence quem afundar primeiro toda a frota "
-                + "adversária. A moldura luminosa indica de quem é a vez.");
+                + "adversária. Não há limite de tiros neste modo; a partida segue até uma frota ser afundada. "
+                + "A moldura luminosa indica de quem é a vez.");
         secao(conteudo, "PONTUAÇÃO",
                 "Acerto: +10. Afundar: +5 por casa da embarcação. Acertos seguidos: +2 a mais a cada acerto (até +10). "
                 + "Tiro na água: até -2. Dica: -15 (3 por partida). "

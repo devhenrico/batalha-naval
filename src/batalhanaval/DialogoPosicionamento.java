@@ -266,7 +266,7 @@ final class DialogoPosicionamento extends JDialog {
 
     private void confirmar() {
         if (!fila.isEmpty()) return;
-        resultado = new Tabuleiro(nivel, Tabuleiro.copiarFrota(embarcacoes));
+        resultado = new Tabuleiro(nivel, Tabuleiro.copiarFrota(embarcacoes), true);
         dispose();
     }
 

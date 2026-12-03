@@ -15,21 +15,31 @@ public class Tabuleiro {
     private final boolean[][] revelada;
     private final List<Embarcacao> frota = new ArrayList<>();
     private final Random sorteio = new Random();
+    private final boolean tirosIlimitados;
     private int tirosRestantes;
     private int partesAtingidas = 0;
     private int dicasRestantes = MAX_DICAS;
 
     public Tabuleiro(Nivel nivel) {
-        this(nivel, null);
+        this(nivel, null, false);
     }
 
     public Tabuleiro(Nivel nivel, List<Embarcacao> frotaManual) {
+        this(nivel, frotaManual, false);
+    }
+
+    public Tabuleiro(Nivel nivel, boolean tirosIlimitados) {
+        this(nivel, null, tirosIlimitados);
+    }
+
+    public Tabuleiro(Nivel nivel, List<Embarcacao> frotaManual, boolean tirosIlimitados) {
         this.nivel = nivel;
         this.tamanho = nivel.getTamanho();
         this.celulas = new Embarcacao[tamanho][tamanho];
         this.atingida = new boolean[tamanho][tamanho];
         this.revelada = new boolean[tamanho][tamanho];
-        this.tirosRestantes = nivel.getTiros();
+        this.tirosIlimitados = tirosIlimitados;
+        this.tirosRestantes = tirosIlimitados ? Integer.MAX_VALUE : nivel.getTiros();
         if (frotaManual != null && !frotaManual.isEmpty()) {
             if (!carregarFrota(frotaManual)) {
                 throw new IllegalArgumentException("Frota manual inválida para o nível " + nivel.getNome());
@@ -125,11 +135,11 @@ public class Tabuleiro {
     }
 
     public Resultado atirar(int linha, int coluna) {
-        if (tirosRestantes <= 0 || isVitoria() || atingida[linha][coluna]) {
+        if ((!tirosIlimitados && tirosRestantes <= 0) || isVitoria() || atingida[linha][coluna]) {
             return new Resultado(Resultado.Tipo.REPETIDO, null);
         }
         atingida[linha][coluna] = true;
-        tirosRestantes--;
+        if (!tirosIlimitados) tirosRestantes--;
 
         Embarcacao e = celulas[linha][coluna];
         if (e == null) {
@@ -163,7 +173,7 @@ public class Tabuleiro {
     }
 
     public boolean isDerrota() {
-        return tirosRestantes <= 0 && !isVitoria();
+        return !tirosIlimitados && tirosRestantes <= 0 && !isVitoria();
     }
 
     public int contarAfundadas(TipoEmbarcacao tipo) {
